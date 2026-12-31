@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Little Scrapbook ❤️</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #4b171b;
+    font-family: Georgia, serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* Main scrapbook */
+.scrapbook {
+    width: 94vw;
+    max-width: 1250px;
+    text-align: center;
+    perspective: 1600px;
+}
+
+.book {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #fff9e8;
+    padding: 7px;
+    border: 9px solid #76242a;
+    border-radius: 8px;
+    box-shadow:
+        0 20px 60px rgba(0,0,0,.5),
+        inset 0 0 12px rgba(90,40,20,.2);
+    transform-style: preserve-3d;
+}
+
+.page {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    background: #fff9e8;
+    transform-origin: left center;
+    transition: transform .35s ease, opacity .35s ease;
+}
+
+.page.turning {
+    transform: rotateY(-14deg) scale(.97);
+    opacity: .35;
+}
+
+.page img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+/* Controls */
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    margin-top: 22px;
+}
+
+button {
+    border: 1px solid #e9c77c;
+    background: #f9e7bd;
+    color: #76242a;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 12px 28px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: .25s;
+}
+
+button:hover:not(:disabled) {
+    background: #fff4d6;
+    transform: translateY(-3px);
+}
+
+button:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.counter {
+    color: #fff1d0;
+    font-size: 17px;
+    min-width: 55px;
+}
+
+.progress {
+    width: 180px;
+    height: 4px;
+    background: #754044;
+    border-radius: 10px;
+    margin: 18px auto 0;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 11.11%;
+    height: 100%;
+    background: #f5d48e;
+    transition: width .3s ease;
+}
+
+/* Rotate phone message */
+.rotate-message {
+    display: none;
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+    .rotate-message {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        background: #4b171b;
+        color: #fff1d0;
+        z-index: 100;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+        padding: 25px;
+    }
+
+    .rotate-icon {
+        font-size: 55px;
+        animation: rotatePhone 2s infinite ease-in-out;
+    }
+
+    @keyframes rotatePhone {
+        0%, 100% { transform: rotate(0deg); }
+        50% { transform: rotate(90deg); }
+    }
+}
+
+@media (max-width: 600px) {
+    .controls {
+        gap: 10px;
+    }
+
+    button {
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+
+    .counter {
+        font-size: 13px;
+    }
+
+    .progress {
+        width: 130px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="rotate-message">
+    <div class="rotate-icon">📱</div>
+    <h2>Rotate Your Phone</h2>
+    <p>Please turn your phone sideways to enjoy our scrapbook ❤️</p>
+</div>
+
+<div class="scrapbook">
+
+    <div class="book">
+        <div class="page" id="page">
+            <img id="pageImage"
+                 src="images/page1.webp"
+                 alt="Scrapbook Page 1">
+        </div>
+    </div>
+
+    <div class="controls">
+
+        <button id="prevBtn" onclick="changePage(-1)" disabled>
+            ← Previous
+        </button>
+
+        <span class="counter" id="counter">1 / 9</span>
+
+        <button id="nextBtn" onclick="changePage(1)">
+            Next Page →
+        </button>
+
+    </div>
+
+    <div class="progress">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+</div>
+
+<script>
+
+const images = [
+    "images/page1.webp",
+    "images/page2.webp",
+    "images/page3.webp",
+    "images/page4.webp",
+    "images/page5.webp",
+    "images/page6.webp",
+    "images/page7.webp",
+    "images/page8.webp",
+    "images/page9.webp"
+];
+
+let currentPage = 0;
+let isAnimating = false;
+
+const page = document.getElementById("page");
+const pageImage = document.getElementById("pageImage");
+const counter = document.getElementById("counter");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const progressFill = document.getElementById("progressFill");
+
+function updatePage() {
+
+    counter.textContent =
+        `${currentPage + 1} / ${images.length}`;
+
+    progressFill.style.width =
+        `${((currentPage + 1) / images.length) * 100}%`;
+
+    prevBtn.disabled = currentPage === 0;
+
+    if (currentPage === images.length - 1) {
+        nextBtn.textContent = "Finished ❤️";
+        nextBtn.disabled = true;
+    } else {
+        nextBtn.textContent = "Next Page →";
+        nextBtn.disabled = false;
+    }
+}
+
+function changePage(direction) {
+
+    if (isAnimating) return;
+
+    const nextPage = currentPage + direction;
+
+    if (nextPage < 0 || nextPage >= images.length) return;
+
+    isAnimating = true;
+
+    page.classList.add("turning");
+
+    setTimeout(() => {
+
+        currentPage = nextPage;
+
+        pageImage.src = images[currentPage];
+        pageImage.alt = `Scrapbook Page ${currentPage + 1}`;
+
+        updatePage();
+
+        page.classList.remove("turning");
+
+        setTimeout(() => {
+            isAnimating = false;
+        }, 350);
+
+    }, 350);
+}
+
+// Keyboard navigation
+document.addEventListener("keydown", (event) => {
+
+    if (event.key === "ArrowRight") {
+        changePage(1);
+    }
+
+    if (event.key === "ArrowLeft") {
+        changePage(-1);
+    }
+
+});
+
+updatePage();
+
+</script>
+
+</body>
+</html>
